@@ -1,0 +1,15 @@
+﻿@implements ISub
+<input type="text" @bind="Value" @bind:after="OnValueChanged" />
+
+@code {
+    [Parameter]
+    public string? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ValueChanged { get; set; }
+
+    private Task OnValueChanged()
+    {
+        return ValueChanged.InvokeAsync(Value);
+    }
+}

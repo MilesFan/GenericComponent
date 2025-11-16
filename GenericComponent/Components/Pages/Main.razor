@@ -1,0 +1,29 @@
+﻿@typeparam TSubComponent where TSubComponent : ISub
+<div style="display: flex; flex-direction:column; gap: 10px;">
+    <DynamicComponent Type="SubComponent" Parameters="GetParameters(Value)" />
+    <button @onclick="ChangeValue">ChangeValue</button>
+</div>
+@Value
+@code {
+    [Parameter]
+    public Type SubComponent { get; set; } = typeof(Sub);
+
+    private string Value = "Test1";
+    private IDictionary<string, object> GetParameters(string value)
+    {
+        return new Dictionary<string, object> {
+            { nameof(ISub.Value), value },
+            { nameof(ISub.ValueChanged), EventCallback.Factory.Create<string>(this, OnValueChanged2)}
+        };
+    }
+    private void ChangeValue()
+    {
+        Random random = new Random(DateTime.Now.Millisecond);
+        Value = $"Test {random.Next()}";
+    }
+    private Task OnValueChanged2(string newValue)
+    {
+        Value = newValue;
+        return InvokeAsync(StateHasChanged);
+    }
+}
